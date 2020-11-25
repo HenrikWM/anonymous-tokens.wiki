@@ -57,7 +57,7 @@ The class ```TokenGenerator``` implements the functionality to turn a elliptic c
 public (ECPoint Q, BigInteger c, BigInteger z) GenerateToken(X9ECParameters ecParameters, ECPoint P)
 ```
 
-First, verify that _P_ is a valid point on the curve. If so, compute _Q_ = _kP_, and create the Chaum-Pedersen proof, which guarantees in zero knowledge that log<sub>_G_</sub> _K_ = log<sub>P</sub> _Q_, where _G_ is the generator of the cyclic group.
+First, verify that _P_ is a valid point on the curve. If so, compute _Q_ = _kP_, and create the Chaum-Pedersen proof, which guarantees in zero knowledge that log<sub>_G_</sub> _K_ = log<sub>_P_</sub> _Q_, where _G_ is the generator of the cyclic group.
 
 ```csharp
 private (BigInteger c, BigInteger z) CreateProof(X9ECParameters ecParameters, ECPoint P, ECPoint Q)
