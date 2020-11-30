@@ -38,13 +38,13 @@ public (byte[] t, BigInteger r, ECPoint P) Initiate(ECCurve curve)
 This function computes the point _P_  as described in list item (2) in [Introduction to Privacy Pass](https://github.com/HenrikWM/anonymous-tokens/wiki/Introduction-to-Privacy-Pass). It chooses a random _r_, and then selects random _t_ until _t_ generates a valid curve point _T_.
 
 ```csharp
-public bool VerifyProof(X9ECParameters ecParameters, ECPoint P, ECPoint Q, BigInteger c, BigInteger z)
+public bool VerifyProof(X9ECParameters ecParameters, ECPublicKeyParameters K, ECPoint P, ECPoint Q, BigInteger c, BigInteger z)
 ```
 
 When a token is received from the token generator, one must verify that it is well-formed. ```VerifyProof``` generates the prover's commitments based on what it should be, given the challenge _c_. It then uses those to regenerate _c_ using the strong Fiat-Shamir transform, and verify that it is equal to the one that was given. Readers familiar with the textbook invocation of the Fiat-Shamir-transform will notice that this differs, but is equivalent. 
 
 ```csharp
-public ECPoint RandomiseToken(X9ECParameters ecParameters, ECPoint P, ECPoint Q, BigInteger c, BigInteger z, BigInteger r)
+public ECPoint RandomiseToken(X9ECParameters ecParameters, ECPublicKeyParameters K, ECPoint P, ECPoint Q, BigInteger c, BigInteger z, BigInteger r)
 ```
 
 Using the previous function, ```RandomiseToken``` checks that the point _Q_ is a valid token (i.e., that , and then computes a finalised token _W_ in accordance to item (4) in [Introduction to Privacy Pass](https://github.com/HenrikWM/anonymous-tokens/wiki/Introduction-to-Privacy-Pass).
@@ -54,13 +54,13 @@ Using the previous function, ```RandomiseToken``` checks that the point _Q_ is a
 The class ```TokenGenerator``` implements the functionality to turn a elliptic curve point _P_ into a token _Q_, and provide a proof that _Q_ is indeed _kP_, using the private key _k_.
 
 ```csharp
-public (ECPoint Q, BigInteger c, BigInteger z) GenerateToken(X9ECParameters ecParameters, ECPoint P)
+public (ECPoint Q, BigInteger c, BigInteger z) GenerateToken(BigInteger k, ECPoint K, X9ECParameters ecParameters, ECPoint P)
 ```
 
 First, verify that _P_ is a valid point on the curve. If so, compute _Q_ = _kP_, and create the Chaum-Pedersen proof, which guarantees in zero knowledge that log<sub>_G_</sub> _K_ = log<sub>_P_</sub> _Q_, where _G_ is the generator of the cyclic group.
 
 ```csharp
-private (BigInteger c, BigInteger z) CreateProof(X9ECParameters ecParameters, ECPoint P, ECPoint Q)
+private (BigInteger c, BigInteger z) CreateProof(X9ECParameters ecParameters, BigInteger k, ECPoint K, ECPoint P, ECPoint Q)
 ```
 
 In order to prove the relation log<sub>_G_</sub> _K_ = log<sub>P</sub> _Q_, generate a random number _r_, and create two commitments _X_ = _rG_, _Y_ = _rP_. Instead of sending these to the verifier in order to get a challenge in return, use the strong Fiat-Shamir transform (see the next entry) to generate a random number. Finally, compute the response _z_, modulo the order of the correct subgroup.
@@ -76,7 +76,7 @@ This routine acts as the oracle in the Fiat-Shamir transform. It encodes the inp
 ## TokenVerifier.cs
 
 ```csharp
-public bool VerifyToken(ECCurve curve, byte[] t, ECPoint W)
+public async Task<bool> VerifyTokenAsync(BigInteger k, ECCurve curve, byte[] t, ECPoint W)
 ```
 
 In order to verify the token, take the seed _t_, generate the point _T_, and check that _W_ = _kT_. However, if _t_ was used before, the function will always return false. The seed store may be cleared whenever the key _k_ is rotated.
