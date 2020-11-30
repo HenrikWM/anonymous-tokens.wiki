@@ -12,6 +12,8 @@ The sequence of anonymous tokens in Smittestopp will be:
 4. Fhi.Smittestopp.App verifies the proof, generates the tuple (_t_, _W_) and submits it to Fhi.Smittestopp.Backend.
 5. Fhi.Smittestopp.Backend verifies that _W_ is generated from _t_ and signed with the secret key _k_. It then stores _t_ for as long as _k_ is valid.
 
+![Protocol](https://github.com/HenrikWM/anonymous-tokens/blob/main/docs/diagrams/protocol.png)
+
 We believe that this work should be readily available for other countries' COVID-19 apps as well.
 
 ## Implementation choices
